@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rodrigo Brito de Oliveira · Suporte Técnico</title>
+  <meta name="description" content="Portefólio de Rodrigo Brito de Oliveira: suporte técnico, instalação e implementação de software.">
+  <!-- Fora dos motores de pesquisa (proteção de dados, como sugere o guião) -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b0e11">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/martian-mono-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/martian-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=9">
+</head>
+<body class="is-booting">
+
+  <!-- ============ ARRANQUE (POST) ============ -->
+  <div class="boot" id="boot" aria-hidden="true">
+    <div class="boot__screen">
+      <pre class="boot__log" id="bootLog"></pre>
+      <p class="boot__skip">Prima uma tecla ou clique para saltar</p>
+    </div>
+  </div>
+
+  <!-- ============ FUNDO: PLACA DE CIRCUITO VIVA ============ -->
+  <div class="aura" aria-hidden="true"><span></span><span></span></div>
+  <canvas class="ambient" id="ambient" aria-hidden="true"></canvas>
+  <div class="gridglow" id="gridglow" aria-hidden="true"></div>
+
+  <!-- ============ FUNDO: CABO DE REDE ============ -->
+  <svg class="cable" id="cable" aria-hidden="true">
+    <defs>
+      <linearGradient id="cableGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#39ff88"/>
+        <stop offset="1" stop-color="#ffb020"/>
+      </linearGradient>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="3" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <path class="cable__jacket" id="cableJacket" d=""/>
+    <path class="cable__track" id="cableTrack" d=""/>
+    <path class="cable__live" id="cableLive" d="" stroke="url(#cableGrad)"/>
+    <path class="cable__shine" id="cableShine" d=""/>
+    <text class="cable__print"><textPath id="cablePrint" href="#cableTrack"></textPath></text>
+    <g id="packets" filter="url(#glow)"></g>
+    <!-- ficha RJ45 (vista de cima, aponta para baixo; origem = saída do cabo) -->
+    <g class="plug" id="plug">
+      <rect class="plug__boot" x="-5.5" y="-4" width="11" height="15" rx="3"/>
+      <rect class="plug__boot-rib" x="-5.5" y="2" width="11" height="1.2"/>
+      <rect class="plug__boot-rib" x="-5.5" y="5.5" width="11" height="1.2"/>
+      <rect class="plug__body" x="-8" y="10" width="16" height="21" rx="1.6"/>
+      <g class="plug__wires">
+        <rect x="-6.3" y="11.5" width="1.1" height="13" fill="#f3d7b8"/>
+        <rect x="-4.6" y="11.5" width="1.1" height="13" fill="#ff8a1f"/>
+        <rect x="-2.9" y="11.5" width="1.1" height="13" fill="#cfeedd"/>
+        <rect x="-1.2" y="11.5" width="1.1" height="13" fill="#3d8bff"/>
+        <rect x="0.5"  y="11.5" width="1.1" height="13" fill="#d3e3ff"/>
+        <rect x="2.2"  y="11.5" width="1.1" height="13" fill="#2fd16f"/>
+        <rect x="3.9"  y="11.5" width="1.1" height="13" fill="#e4d2c2"/>
+        <rect x="5.6"  y="11.5" width="1.1" height="13" fill="#8a5a36"/>
+      </g>
+      <rect class="plug__latch" x="-3.2" y="13" width="6.4" height="11" rx="1"/>
+      <g class="plug__pins">
+        <rect x="-6.3" y="25" width="1.1" height="4.5"/><rect x="-4.6" y="25" width="1.1" height="4.5"/>
+        <rect x="-2.9" y="25" width="1.1" height="4.5"/><rect x="-1.2" y="25" width="1.1" height="4.5"/>
+        <rect x="0.5" y="25" width="1.1" height="4.5"/><rect x="2.2" y="25" width="1.1" height="4.5"/>
+        <rect x="3.9" y="25" width="1.1" height="4.5"/><rect x="5.6" y="25" width="1.1" height="4.5"/>
+      </g>
+    </g>
+  </svg>
+
+  <!-- ============ NAVEGAÇÃO: BASTIDOR ============ -->
+  <nav class="rack" id="rack" aria-label="Navegação principal">
+    <div class="rack__head">
+      <span class="rack__screw"></span><span class="rack__title">RACK-RBO</span><span class="rack__screw"></span>
+    </div>
+    <a class="rack__unit" href="#inicio"><span class="rack__leds"><i></i><i></i></span><span class="rack__label">Início</span><span class="rack__port"></span></a>
+    <a class="rack__unit" href="#sobre"><span class="rack__leds"><i></i><i></i></span><span class="rack__label">Sobre</span><span class="rack__port"></span></a>
+    <a class="rack__unit" href="#percurso"><span class="rack__leds"><i></i><i></i></span><span class="rack__label">Percurso</span><span class="rack__port"></span></a>
+    <a class="rack__unit" href="#projetos"><span class="rack__leds"><i></i><i></i></span><span class="rack__label">Projetos</span><span class="rack__port"></span></a>
+    <a class="rack__unit" href="#experiencia"><span class="rack__leds"><i></i><i></i></span><span class="rack__label">Experiência</span><span class="rack__port"></span></a>
+    <a class="rack__unit" href="#competencias"><span class="rack__leds"><i></i><i></i></span><span class="rack__label">Competências</span><span class="rack__port"></span></a>
+    <a class="rack__unit" href="#video"><span class="rack__leds"><i></i><i></i></span><span class="rack__label">Vídeo</span><span class="rack__port"></span></a>
+    <a class="rack__unit" href="#contacto"><span class="rack__leds"><i></i><i></i></span><span class="rack__label">Contacto</span><span class="rack__port"></span></a>
+    <div class="rack__foot"><span class="rack__screw"></span><span class="rack__uptime" id="uptime">uptime 00:00</span><span class="rack__screw"></span></div>
+  </nav>
+
+  <main>
+
+    <!-- ============ INÍCIO ============ -->
+    <section class="hero" id="inicio" data-section>
+      <canvas class="hero__net" id="net" aria-hidden="true"></canvas>
+      <div class="hero__inner">
+        <div class="hero__text">
+          <p class="eyebrow"><span class="dot dot--live"></span> Disponível para estágio · Águeda</p>
+          <h1 class="hero__name">
+            <span class="split" data-split>Rodrigo</span>
+            <span class="split split--accent" data-split>Brito de Oliveira</span>
+          </h1>
+          <p class="hero__role">Técnico de Suporte e Implementação de Software</p>
+          <div class="term" aria-label="Terminal">
+            <div class="term__bar"><i></i><i></i><i></i><span>rodrigo@browlist: ~</span></div>
+            <div class="term__body"><span class="term__prompt">$</span> <span id="typed"></span><span class="term__caret"></span></div>
+          </div>
+          <ul class="tags">
+            <li>Versátil</li><li>Prático</li><li>Ambicioso</li>
+          </ul>
+          <div class="hero__cta">
+            <a class="btn btn--primary magnetic" href="assets/CV_Rodrigo_Oliveira.pdf" download>Descarregar CV</a>
+            <a class="btn btn--ghost magnetic" href="#projetos">Ver projetos</a>
+          </div>
+        </div>
+
+        <div class="hero__monitor tilt" aria-label="Fotografia">
+          <div class="monitor">
+            <div class="monitor__screen">
+              <!-- TROCA: põe a tua fotografia em assets/foto.jpg -->
+              <img src="assets/foto.jpg" alt="Fotografia de Rodrigo Brito de Oliveira" onerror="this.remove()">
+              <div class="monitor__placeholder">
+                <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="38" r="18"/><path d="M14 92c4-20 18-30 36-30s32 10 36 30"/></svg>
+                <span>assets/foto.jpg</span>
+              </div>
+              <div class="monitor__scan"></div>
+            </div>
+            <div class="monitor__chin"><span class="dot dot--live"></span></div>
+          </div>
+          <div class="monitor__stand"></div>
+        </div>
+      </div>
+      <a class="scroll-hint" href="#sobre" aria-label="Descer"><span></span></a>
+    </section>
+
+    <!-- ============ SOBRE ============ -->
+    <section class="section" id="sobre" data-section>
+      <header class="section__head reveal">
+        <span class="section__id">U02</span>
+        <h2>Sobre mim</h2>
+      </header>
+      <div class="about">
+        <div class="about__bio card reveal">
+          <p>Trabalho como técnico de instalação e reparação de TIC na Browlist, onde dou suporte diário a indústrias e escritórios, e estudo Redes e Sistemas Informáticos na ESTGA. O que mais me motiva é solucionar o problema do meu cliente e garantir que ele se sinta satisfeito com o meu trabalho. Este ano implementei sistemas de gestão comercial e ponto de venda, comecei a montagem de um bastidor empresarial e ainda resolvi presencialmente problemas de clientes em diversas áreas. Fora do trabalho, treino desportos de combate desde criança, e foi aí que aprendi a esforçar-me para alcançar os meus maiores objetivos e a não desistir quando o resultado demora. Daqui para a frente, quero continuar a crescer e ajudar a empresa a desenvolver novas áreas, sempre com os pés assentes no que é preciso fazer hoje.</p>
+        </div>
+        <div class="about__side">
+          <div class="card reveal">
+            <h3 class="card__title">Fora do trabalho</h3>
+            <ul class="interests">
+              <li><span class="ico">♪</span> Música</li>
+              <li><span class="ico">◆</span> Exercício físico</li>
+              <li><span class="ico">✦</span> Desportos de combate, com competição federada no passado</li>
+            </ul>
+          </div>
+          <div class="card reveal">
+            <h3 class="card__title">Também</h3>
+            <ul class="interests">
+              <li><span class="ico">⌂</span> Voluntariado desde os 15 anos</li>
+              <li><span class="ico">⇄</span> Carta de condução B e A2</li>
+              <li><span class="ico">EN</span> Inglês: avançado</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PERCURSO ============ -->
+    <section class="section" id="percurso" data-section>
+      <header class="section__head reveal">
+        <span class="section__id">U03</span>
+        <h2>Do metal ao bit</h2>
+        <p class="section__lead">Comecei por maquinar metal numa CNC. Hoje trabalho com cabos, servidores e software. O rigor é o mesmo.</p>
+      </header>
+      <ol class="path reveal" id="path">
+        <li class="path__step">
+          <div class="path__icon"><svg viewBox="0 0 48 48"><path d="M24 6l3 5 6-1 1 6 5 3-3 5 3 5-5 3-1 6-6-1-3 5-3-5-6 1-1-6-5-3 3-5-3-5 5-3 1-6 6 1z"/><circle cx="24" cy="24" r="6"/></svg></div>
+          <span class="path__when">Ensino secundário</span>
+          <h3>Eletromecânica</h3>
+          <p>Curso Profissional de Manutenção Industrial, Escola Secundária Marques Castilho.</p>
+        </li>
+        <li class="path__step">
+          <div class="path__icon"><svg viewBox="0 0 48 48"><path d="M30 6l6 6-4 4-6-6zM28 14L14 28c-4 0-8 3-8 8s4 6 8 6 8-4 8-8l14-14"/><circle cx="14" cy="36" r="2"/></svg></div>
+          <span class="path__when">PAP · 16 valores</span>
+          <h3>Baixo em alumínio</h3>
+          <p>Desenhado à mão e em SolidWorks, maquinado em CNC.</p>
+        </li>
+        <li class="path__step">
+          <div class="path__icon"><svg viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="20" rx="2"/><path d="M24 28v8M18 36h12M14 42h20"/><path d="M20 14v8M28 14v8"/></svg></div>
+          <span class="path__when">09/2024 a 07/2026</span>
+          <h3>Operador de CNC</h3>
+          <p>Cormol, Cortantes e Moldes, Lda.</p>
+        </li>
+        <li class="path__step">
+          <div class="path__icon"><svg viewBox="0 0 48 48"><rect x="8" y="6" width="32" height="10" rx="1"/><rect x="8" y="19" width="32" height="10" rx="1"/><rect x="8" y="32" width="32" height="10" rx="1"/><circle cx="14" cy="11" r="1.5"/><circle cx="14" cy="24" r="1.5"/><circle cx="14" cy="37" r="1.5"/></svg></div>
+          <span class="path__when">Desde 09/2026</span>
+          <h3>Instalador e reparador de TIC</h3>
+          <p>Browlist, Lda.</p>
+        </li>
+        <li class="path__step">
+          <div class="path__icon"><svg viewBox="0 0 48 48"><path d="M4 18l20-10 20 10-20 10z"/><path d="M12 22v10c0 3 6 6 12 6s12-3 12-6V22"/><path d="M44 18v12"/></svg></div>
+          <span class="path__when">2026 · em curso</span>
+          <h3>CTeSP em Redes e Sistemas Informáticos</h3>
+          <p>ESTGA, Universidade de Aveiro.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ============ PROJETOS (TICKETS) ============ -->
+    <section class="section" id="projetos" data-section>
+      <header class="section__head reveal">
+        <span class="section__id">U04</span>
+        <h2>Projetos</h2>
+        <p class="section__lead">Cada projeto contado como um ticket de suporte: situação, objetivo, ação e resultado.</p>
+      </header>
+
+      <div class="tickets">
+        <article class="ticket card reveal" data-ticket>
+          <header class="ticket__head">
+            <span class="ticket__no">TICKET #001</span>
+            <span class="ticket__meta">Categoria: Software · Prioridade: Alta</span>
+          </header>
+          <h3 class="ticket__title">Implementação do XD em empresas clientes</h3>
+          <dl class="ticket__soar">
+            <div><dt>S</dt><dd>Empresas clientes da Browlist a adotar um novo software de gestão.</dd></div>
+            <div><dt>O</dt><dd>Pôr o XD a funcionar e garantir que as equipas o conseguem usar no dia a dia.</dd></div>
+            <div><dt>A</dt><dd>Instalei e configurei o XD e dei formação aos utilizadores.</dd></div>
+            <div><dt>R</dt><dd>Software em funcionamento e utilizadores autónomos.</dd></div>
+          </dl>
+          <span class="stamp stamp--ok">Resolvido</span>
+        </article>
+
+        <article class="ticket card reveal" data-ticket>
+          <header class="ticket__head">
+            <span class="ticket__no">TICKET #002</span>
+            <span class="ticket__meta">Categoria: Redes · Prioridade: Alta</span>
+          </header>
+          <h3 class="ticket__title">Montagem de bastidor de rede</h3>
+          <dl class="ticket__soar">
+            <div><dt>S</dt><dd>Uma empresa cliente precisava de um bastidor de rede novo.</dd></div>
+            <div><dt>O</dt><dd>Organizar a infraestrutura de rede e alojar o servidor.</dd></div>
+            <div><dt>A</dt><dd>Cravei os cabos de rede e montei o servidor no bastidor.</dd></div>
+            <div><dt>R</dt><dd>Projeto em curso: cablagem e servidor instalados.</dd></div>
+          </dl>
+          <span class="stamp stamp--wip">Em curso</span>
+        </article>
+
+        <article class="ticket card reveal" data-ticket>
+          <header class="ticket__head">
+            <span class="ticket__no">TICKET #003</span>
+            <span class="ticket__meta">Categoria: Engenharia · PAP</span>
+          </header>
+          <h3 class="ticket__title">Baixo elétrico em alumínio</h3>
+          <dl class="ticket__soar">
+            <div><dt>S</dt><dd>Prova de Aptidão Profissional do curso de Eletromecânica.</dd></div>
+            <div><dt>O</dt><dd>Criar um instrumento musical funcional com corpo em alumínio.</dd></div>
+            <div><dt>A</dt><dd>Desenhei o corpo em 2D à mão e em 3D no SolidWorks e maquinei-o numa CNC.</dd></div>
+            <div><dt>R</dt><dd>Instrumento concluído e PAP avaliada com 16 valores.</dd></div>
+          </dl>
+          <span class="stamp stamp--ok">Resolvido</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ EXPERIÊNCIA ============ -->
+    <section class="section" id="experiencia" data-section>
+      <header class="section__head reveal">
+        <span class="section__id">U05</span>
+        <h2>Experiência</h2>
+      </header>
+      <div class="log card reveal">
+        <div class="log__row">
+          <span class="log__time">09/2026 → hoje</span>
+          <div>
+            <h3>Instalador e reparador de tecnologias de informação e comunicação</h3>
+            <p class="log__org">Browlist, Lda. · Águeda</p>
+            <ul>
+              <li>Instalação e reparação de equipamentos informáticos.</li>
+              <li>Instalação e configuração do software de gestão XD e formação de utilizadores.</li>
+              <li>Assistência remota a clientes com AnyDesk.</li>
+              <li>Montagem de rede em pequenas e médias empresas.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="log__row">
+          <span class="log__time">09/2024 → 07/2026</span>
+          <div>
+            <h3>Operador de CNC</h3>
+            <p class="log__org">Cormol, Cortantes e Moldes, Lda. · Águeda</p>
+            <ul>
+              <li>Operação de máquinas CNC na produção de cortantes e moldes.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="log__row">
+          <span class="log__time">Desde os 15 anos</span>
+          <div>
+            <h3>Voluntário</h3>
+            <p class="log__org">Património dos Pobres</p>
+            <ul>
+              <li>Serviço de mesa e apoio em eventos de restauração, sobretudo no verão.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ COMPETÊNCIAS ============ -->
+    <section class="section" id="competencias" data-section>
+      <header class="section__head reveal">
+        <span class="section__id">U06</span>
+        <h2>Diagnóstico do sistema</h2>
+        <p class="section__lead">Ferramentas que uso no dia a dia, com o nível que consigo demonstrar.</p>
+      </header>
+      <div class="skills">
+        <div class="card reveal">
+          <h3 class="card__title">Técnicas</h3>
+          <ul class="meter" data-meter>
+            <li data-level="4"><span>Windows</span><b class="meter__bar"></b><em>Bom</em></li>
+            <li data-level="4"><span>XD (software de gestão)</span><b class="meter__bar"></b><em>Bom</em></li>
+            <li data-level="4"><span>Montagem e reparação de hardware</span><b class="meter__bar"></b><em>Bom</em></li>
+            <li data-level="3"><span>Assistência remota (AnyDesk)</span><b class="meter__bar"></b><em>Intermédio</em></li>
+            <li data-level="3"><span>Cablagem de rede</span><b class="meter__bar"></b><em>Intermédio</em></li>
+            <li data-level="3"><span>Office</span><b class="meter__bar"></b><em>Intermédio</em></li>
+            <li data-level="3"><span>SolidWorks</span><b class="meter__bar"></b><em>Intermédio</em></li>
+            <li data-level="4"><span>CNC</span><b class="meter__bar"></b><em>Bom</em></li>
+          </ul>
+        </div>
+        <div class="card reveal">
+          <h3 class="card__title">Transversais</h3>
+          <ul class="soft">
+            <li><strong>Adaptabilidade</strong><span>Da eletromecânica e da CNC à informática.</span></li>
+            <li><strong>Empatia</strong><span>Voluntariado com o público desde os 15 anos.</span></li>
+            <li><strong>Resiliência</strong><span>Trabalho e estudo em simultâneo.</span></li>
+            <li><strong>Vontade de crescer</strong><span>Voltei a estudar para subir de nível.</span></li>
+          </ul>
+          <h3 class="card__title card__title--gap">Línguas</h3>
+          <ul class="meter" data-meter>
+            <li data-level="5"><span>Português</span><b class="meter__bar"></b><em>Nativo</em></li>
+            <li data-level="4"><span>Inglês</span><b class="meter__bar"></b><em>Avançado</em></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VÍDEO ============ -->
+    <section class="section" id="video" data-section>
+      <header class="section__head reveal">
+        <span class="section__id">U07</span>
+        <h2>Em 90 segundos</h2>
+      </header>
+      <div class="video card reveal">
+        <!-- Vídeo no YouTube, não listado (09/12/2026). youtube-nocookie: não põe cookies de rastreio até a pessoa carregar no play. -->
+        <div class="video__frame">
+          <iframe src="https://www.youtube-nocookie.com/embed/ib3qgATh9Zg" title="Rodrigo Oliveira · Pitch de apresentação" loading="lazy"
+                  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+        <p class="video__link"><a href="https://youtu.be/ib3qgATh9Zg" target="_blank" rel="noopener noreferrer">Ver no YouTube</a></p>
+      </div>
+    </section>
+
+    <!-- ============ CONTACTO ============ -->
+    <section class="section section--last" id="contacto" data-section>
+      <header class="section__head reveal">
+        <span class="section__id">U08</span>
+        <h2>Abrir um ticket comigo</h2>
+      </header>
+      <div class="contact reveal">
+        <a class="contact__item card magnetic" href="https://www.linkedin.com/in/rodrigo-brito-oliveira" target="_blank" rel="noopener noreferrer">
+          <span class="contact__k">LinkedIn</span><span class="contact__v">Rodrigo Oliveira</span>
+        </a>
+        <a class="contact__item card magnetic" href="assets/CV_Rodrigo_Oliveira.pdf" download>
+          <span class="contact__k">CV em PDF</span><span class="contact__v">Descarregar (PDF)</span>
+        </a>
+        <a class="contact__item card magnetic" href="mailto:rodbrioli@gmail.com">
+          <span class="contact__k">Email</span><span class="contact__v">rodbrioli@gmail.com</span>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span>Rodrigo Brito de Oliveira · 2026</span>
+    <span class="footer__status"><span class="dot dot--live"></span> Todos os sistemas operacionais</span>
+  </footer>
+
+  <script src="app.js?v=9" defer></script>
+</body>
+</html>
